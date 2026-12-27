@@ -1,0 +1,18 @@
+{
+  "name": "dispatchpulse-voice",
+  "version": "1.0.0",
+  "description": "Real-time autonomous field-dispatch Voice AI agent powered by Twilio ConversationRelay, streaming LLM tool-calling, native barge-in interruption handling, and a live 16:9 ops console.",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

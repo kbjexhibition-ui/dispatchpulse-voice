@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: dispatchpulse-voice
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: VOICE_LLM_MODEL
+        value: gpt-4o-mini

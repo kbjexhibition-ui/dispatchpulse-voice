@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DispatchPulse Voice — Twilio ConversationRelay AI Dispatch Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Slim Command Bar -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="pulse-orb" id="headerOrb"></div>
+        <div>
+          <div class="brand-title">DispatchPulse Voice</div>
+          <div class="brand-sub">Twilio ConversationRelay · Autonomous Field Dispatch Agent</div>
+        </div>
+        <span class="pill pill-live" id="wsBadge">LIVE WS CONNECTED</span>
+        <span class="pill pill-mono" id="phoneBadge">+1 (415) 555-PULSE</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-chip">
+          <span class="kpi-label">AGENT STATE</span>
+          <span class="kpi-val" id="agentStateVal">LISTENING</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">FIRST TOKEN</span>
+          <span class="kpi-val mono" id="latencyVal">148 ms</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">BARGE-INS</span>
+          <span class="kpi-val mono" id="bargeInVal">0</span>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-label">ACTIVE TICKETS</span>
+          <span class="kpi-val mono" id="ticketCountVal">1</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="outbound-box">
+          <input id="outboundInput" type="tel" placeholder="+14155550199" aria-label="Outbound test number" />
+          <button id="outboundBtn" class="btn btn-accent">Trigger Call</button>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost" title="Toggle Dark / Soft Ceramic Light">Light Mode</button>
+      </div>
+    </header>
+
+    <!-- 16:9 Full-Bleed 3-Column Bento Grid -->
+    <main class="bento-grid">
+      <!-- Column 1: Live Call Visualizer & ConversationRelay Simulator -->
+      <section class="panel col-voice">
+        <div class="panel-head">
+          <h2>Voice Channel &amp; Barge-In Lab</h2>
+          <span class="tag" id="callSidTag">IDLE · READY</span>
+        </div>
+
+        <div class="orb-stage">
+          <canvas id="waveCanvas" width="460" height="190"></canvas>
+          <div class="stage-overlay">
+            <div class="stage-status" id="stageStatus">Ready for Live Call</div>
+            <div class="stage-caption" id="stageCaption">Click "Start Live Call" or dial Twilio Webhook /voice</div>
+          </div>
+        </div>
+
+        <div class="call-controls">
+          <button id="startCallBtn" class="btn btn-primary">Start Live Call</button>
+          <button id="micBtn" class="btn btn-soft" disabled>Hold / Toggle Mic</button>
+          <button id="bargeInBtn" class="btn btn-warn" disabled>Interrupt (Barge-In)</button>
+          <button id="endCallBtn" class="btn btn-danger" disabled>End Call</button>
+        </div>
+
+        <div class="section-block">
+          <div class="block-title">One-Click Stress Scenarios</div>
+          <div class="preset-grid">
+            <button class="preset-card" data-scenario="p0">
+              <span class="badge-p0">P0 HAZARD</span>
+              <strong>Burst Water Main + Sparks</strong>
+              <small>Tests immediate safety instruction + P0 dispatch</small>
+            </button>
+            <button class="preset-card" data-scenario="p1">
+              <span class="badge-p1">P1 OUTAGE</span>
+              <strong>Data Hall Chiller Down</strong>
+              <small>Tests triage + technician ETA + SMS confirmation</small>
+            </button>
+            <button class="preset-card" data-scenario="barge">
+              <span class="badge-barge">BARGE-IN</span>
+              <strong>Interrupt &amp; Change Floor</strong>
+              <small>Sends Twilio interrupt mid-stream + updates ticket</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-block dtmf-block">
+          <div class="block-title">DTMF Hybrid Keypad &amp; Voice Text Input</div>
+          <div class="dtmf-row">
+            <button class="dtmf-btn" data-digit="9">DTMF 9 · P0 Escalate</button>
+            <button class="dtmf-btn" data-digit="1">DTMF 1 · Repeat ETA</button>
+            <button class="dtmf-btn" data-digit="0">DTMF 0 · Human Duty</button>
+          </div>
+          <form id="promptForm" class="prompt-form">
+            <input id="promptInput" type="text" placeholder="Type or speak caller utterance..." autocomplete="off" />
+            <button type="submit" class="btn btn-accent">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Column 2: Real-Time Transcript + Tool Call Timeline -->
+      <section class="panel col-stream">
+        <div class="panel-head">
+          <h2>Live Conversation &amp; Tool-Call Stream</h2>
+          <span class="tag">WebSocket /ws/conversation-relay</span>
+        </div>
+        <div class="stream-feed" id="streamFeed">
+          <div class="stream-item system">
+            <div class="meta">SYSTEM · CONVERSATION RELAY READY</div>
+            <p>Twilio ConversationRelay protocol active (setup, prompt, interrupt, dtmf, token streaming). Start a live simulated call on the left or point your Twilio phone number to <code>POST /voice</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Dispatch Tickets, Field Crew, SMS Delivery -->
+      <section class="panel col-ops">
+        <div class="ops-split">
+          <div class="ops-card">
+            <div class="panel-head">
+              <h2>Active Dispatch Tickets</h2>
+              <span class="tag" id="slaTag">SLA &lt; 15 min</span>
+            </div>
+            <div class="ticket-list" id="ticketList"></div>
+          </div>
+
+          <div class="ops-card">
+            <div class="panel-head">
+              <h2>Certified Field Crew</h2>
+              <span class="tag">GPS LIVE</span>
+            </div>
+            <div class="crew-grid" id="crewGrid"></div>
+          </div>
+
+          <div class="ops-card ops-sms">
+            <div class="panel-head">
+              <h2>Twilio SMS Confirmations</h2>
+              <span class="tag" id="smsCountTag">0 SENT</span>
+            </div>
+            <div class="sms-list" id="smsList">
+              <div class="empty-note">SMS dispatch confirmations will stream here in real time.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
