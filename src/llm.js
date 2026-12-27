@@ -40,8 +40,8 @@ async function runDeterministicFallback(session, userText, store, callbacks) {
   else if (/hvac|chiller|ac|air|heat|cooling|server/.test(lower)) state.category = 'hvac';
   else if (/power|spark|electric|breaker|elevator|trapped/.test(lower)) state.category = 'electrical';
 
-  // 위치 추론
-  const locMatch = userText.match(/(?:at|in|on|building|tower|floor|room|hall|suite)\s+([A-Za-z0-9\s\-#]{3,40})/i);
+  // 위치 추론 (Tower B Basement 2 / Floor 7 Bay 2 / Data Hall C Floor 3 등 정밀 추출)
+  const locMatch = userText.match(/(?:tower|building|data hall|floor|bay|room|suite|basement)\s+[A-Za-z0-9\-#]+(?:\s+(?:floor|basement|bay|room|rack)\s*[A-Za-z0-9\-#]+)?/i);
   if (locMatch) state.location = locMatch[0].trim();
 
   const isHazard = /gas|smoke|spark|flood|burst|trapped|fire/.test(lower);
