@@ -1,5 +1,9 @@
 # DispatchPulse Voice — Real-Time Autonomous Field Dispatch Agent (Twilio Voice AI Hackathon · Track 1)
 
+> - **Live Ops Console & Simulator:** https://dispatchpulse-voice.onrender.com
+> - **YouTube Live Demo (1080p):** https://youtu.be/NNsNs12dq80
+> - **Twilio Webhook Endpoint:** `POST https://dispatchpulse-voice.onrender.com/voice`
+
 **DispatchPulse Voice** is a low-latency, interruptible Voice AI emergency dispatch agent powered by **Twilio ConversationRelay**, streaming LLM tool-calling, and a live 16:9 Operations Console.
 
 ## Architecture & Key Capabilities
